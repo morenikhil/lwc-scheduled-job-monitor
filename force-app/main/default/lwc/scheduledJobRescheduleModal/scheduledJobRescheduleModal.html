@@ -1,0 +1,138 @@
+<template>
+    <section
+        role="dialog"
+        tabindex="-1"
+        aria-labelledby="reschedule-modal-heading"
+        aria-modal="true"
+        class="slds-modal slds-fade-in-open">
+        <div class="slds-modal__container">
+
+            <header class="slds-modal__header">
+                <button
+                    class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                    title="Close"
+                    onclick={handleCancel}>
+                    <lightning-icon
+                        icon-name="utility:close"
+                        alternative-text="Close"
+                        variant="inverse"
+                        size="small">
+                    </lightning-icon>
+                </button>
+                <h2 id="reschedule-modal-heading" class="slds-modal__title slds-has-flexi-truncate">
+                    Reschedule Job
+                </h2>
+                <p class="slds-m-top_x-small slds-text-body_regular slds-text-color_inverse-weak">
+                    {jobName}
+                </p>
+            </header>
+
+            <div class="slds-modal__content slds-p-around_medium">
+
+                <!-- Current cron -->
+                <div class="slds-form-element slds-m-bottom_medium">
+                    <label class="slds-form-element__label">Current Cron Expression</label>
+                    <div class="slds-form-element__control">
+                        <div class="current-cron-display">
+                            <code>{currentCron}</code>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- New cron input -->
+                <lightning-input
+                    type="text"
+                    label="New Cron Expression"
+                    placeholder="e.g. 0 0 2 * * ? *"
+                    value={newCronExpression}
+                    message-when-value-missing="Cron expression is required."
+                    required
+                    onchange={handleCronChange}>
+                </lightning-input>
+
+                <!-- New job name input -->
+                <lightning-input
+                    type="text"
+                    label="Job Name (optional — leave blank to keep current)"
+                    placeholder={jobName}
+                    value={newJobName}
+                    class="slds-m-top_small"
+                    onchange={handleJobNameChange}>
+                </lightning-input>
+
+                <!-- Cron reference guide -->
+                <div class="slds-box slds-theme_shade slds-m-top_medium">
+                    <p class="slds-text-title_caps slds-m-bottom_x-small">
+                        Salesforce Cron Format Reference
+                    </p>
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered cron-ref-table">
+                        <thead>
+                            <tr>
+                                <th>Field</th>
+                                <th>Position</th>
+                                <th>Allowed Values</th>
+                                <th>Special Chars</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={cronFields} for:item="field">
+                                <tr key={field.name}>
+                                    <td>{field.name}</td>
+                                    <td>{field.position}</td>
+                                    <td><code>{field.values}</code></td>
+                                    <td><code>{field.special}</code></td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                    <div class="slds-m-top_small">
+                        <p class="slds-text-title_caps slds-m-bottom_x-small">Common Examples</p>
+                        <template for:each={cronExamples} for:item="example">
+                            <div key={example.label}
+                                class="slds-grid slds-gutters slds-m-bottom_xx-small example-row"
+                                data-cron={example.cron}
+                                onclick={handleExampleClick}>
+                                <div class="slds-col slds-size_5-of-12">
+                                    <code class="example-cron">{example.cron}</code>
+                                </div>
+                                <div class="slds-col slds-size_7-of-12">
+                                    <span class="slds-text-color_weak">{example.label}</span>
+                                </div>
+                            </div>
+                        </template>
+                        <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                            Click an example to use it.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Validation error -->
+                <template if:true={validationError}>
+                    <div class="slds-notify slds-notify_alert slds-alert_error slds-m-top_small" role="alert">
+                        <lightning-icon icon-name="utility:error" alternative-text="Error"
+                            variant="inverse" size="x-small" class="slds-m-right_x-small">
+                        </lightning-icon>
+                        <h2>{validationError}</h2>
+                    </div>
+                </template>
+
+            </div>
+
+            <footer class="slds-modal__footer">
+                <lightning-button
+                    label="Cancel"
+                    onclick={handleCancel}
+                    class="slds-m-right_small">
+                </lightning-button>
+                <lightning-button
+                    label="Reschedule"
+                    variant="brand"
+                    disabled={isSaveDisabled}
+                    onclick={handleSave}>
+                </lightning-button>
+            </footer>
+
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open"></div>
+</template>

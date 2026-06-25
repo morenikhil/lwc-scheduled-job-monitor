@@ -1,0 +1,21 @@
+# Salesforce DX
+.sfdx/
+.sf/
+*.lock.json
+
+# Node
+node_modules/
+npm-debug.log
+.npm/
+
+# VS Code
+.vscode/settings.json
+.vscode/launch.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp / build
+*.tmp
+dist/

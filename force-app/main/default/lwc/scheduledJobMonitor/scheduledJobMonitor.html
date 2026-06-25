@@ -1,0 +1,292 @@
+<template>
+    <lightning-card title="Scheduled Job Monitor" icon-name="standard:apex">
+
+        <!-- ── Toolbar ──────────────────────────────────────────────────── -->
+        <div slot="actions">
+            <lightning-button-icon
+                icon-name="utility:refresh"
+                alternative-text="Refresh"
+                title="Refresh"
+                onclick={handleRefresh}
+                class="slds-m-right_x-small">
+            </lightning-button-icon>
+        </div>
+
+        <div class="slds-p-around_medium">
+
+            <!-- Filters row -->
+            <div class="slds-grid slds-gutters slds-wrap slds-m-bottom_medium">
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_4-of-12">
+                    <lightning-input
+                        type="search"
+                        label="Search by Job Name"
+                        placeholder="Type to search..."
+                        value={searchTerm}
+                        onchange={handleSearchChange}>
+                    </lightning-input>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12">
+                    <lightning-combobox
+                        label="Status"
+                        value={selectedState}
+                        options={stateOptions}
+                        onchange={handleStateChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-12">
+                    <lightning-combobox
+                        label="Rows per Page"
+                        value={pageSize}
+                        options={pageSizeOptions}
+                        onchange={handlePageSizeChange}>
+                    </lightning-combobox>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_3-of-12 slds-align-bottom">
+                    <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+                        {totalCountLabel}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Loading spinner -->
+            <template if:true={isLoading}>
+                <div class="slds-align_absolute-center slds-p-around_large">
+                    <lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner>
+                </div>
+            </template>
+
+            <!-- Error state -->
+            <template if:true={hasError}>
+                <div class="slds-notify slds-notify_alert slds-alert_error" role="alert">
+                    <lightning-icon icon-name="utility:error" alternative-text="Error"
+                        variant="inverse" size="x-small" class="slds-m-right_x-small">
+                    </lightning-icon>
+                    <h2>{errorMessage}</h2>
+                </div>
+            </template>
+
+            <!-- Empty state -->
+            <template if:true={isEmpty}>
+                <div class="slds-align_absolute-center slds-p-around_large">
+                    <div class="slds-text-align_center">
+                        <lightning-icon icon-name="utility:apex" size="large"
+                            class="slds-m-bottom_medium"></lightning-icon>
+                        <p class="slds-text-heading_small">No Scheduled Jobs Found</p>
+                        <p class="slds-text-body_regular slds-text-color_weak">
+                            Try adjusting your search or filter criteria.
+                        </p>
+                    </div>
+                </div>
+            </template>
+
+            <!-- Data table -->
+            <template if:true={hasRecords}>
+                <div class="table-container">
+                    <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_col-bordered">
+                        <thead>
+                            <tr class="slds-line-height_reset">
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Job Name">Job Name</div>
+                                </th>
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Status">Status</div>
+                                </th>
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Next Fire Time">Next Fire Time</div>
+                                </th>
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Previous Fire Time">Prev. Fire Time</div>
+                                </th>
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Times Triggered">Triggered</div>
+                                </th>
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Cron Expression">Cron Expression</div>
+                                </th>
+                                <th class="slds-text-title_caps" scope="col">
+                                    <div class="slds-truncate" title="Owner">Owner</div>
+                                </th>
+                                <template if:true={isAdmin}>
+                                    <th class="slds-text-title_caps" scope="col">
+                                        <div class="slds-truncate" title="Actions">Actions</div>
+                                    </th>
+                                </template>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={jobs} for:item="job">
+                                <tr key={job.id} class={job.rowClass}>
+                                    <td data-label="Job Name">
+                                        <div class="slds-truncate" title={job.jobName}>
+                                            <lightning-icon
+                                                icon-name="utility:apex"
+                                                size="xx-small"
+                                                class="slds-m-right_x-small">
+                                            </lightning-icon>
+                                            {job.jobName}
+                                        </div>
+                                    </td>
+                                    <td data-label="Status">
+                                        <lightning-badge
+                                            label={job.stateLabel}
+                                            class={job.badgeClass}>
+                                        </lightning-badge>
+                                    </td>
+                                    <td data-label="Next Fire Time">
+                                        <template if:true={job.nextFireTime}>
+                                            <lightning-formatted-date-time
+                                                value={job.nextFireTime}
+                                                year="numeric"
+                                                month="short"
+                                                day="2-digit"
+                                                hour="2-digit"
+                                                minute="2-digit"
+                                                time-zone-name="short">
+                                            </lightning-formatted-date-time>
+                                        </template>
+                                        <template if:false={job.nextFireTime}>
+                                            <span class="slds-text-color_weak">—</span>
+                                        </template>
+                                    </td>
+                                    <td data-label="Prev. Fire Time">
+                                        <template if:true={job.previousFireTime}>
+                                            <lightning-formatted-date-time
+                                                value={job.previousFireTime}
+                                                year="numeric"
+                                                month="short"
+                                                day="2-digit"
+                                                hour="2-digit"
+                                                minute="2-digit"
+                                                time-zone-name="short">
+                                            </lightning-formatted-date-time>
+                                        </template>
+                                        <template if:false={job.previousFireTime}>
+                                            <span class="slds-text-color_weak">—</span>
+                                        </template>
+                                    </td>
+                                    <td data-label="Triggered">
+                                        <div class="slds-truncate">{job.timesTriggered}</div>
+                                    </td>
+                                    <td data-label="Cron Expression">
+                                        <div class="slds-truncate cron-cell" title={job.cronExpression}>
+                                            <code>{job.cronExpression}</code>
+                                        </div>
+                                    </td>
+                                    <td data-label="Owner">
+                                        <div class="slds-truncate">{job.ownerName}</div>
+                                    </td>
+                                    <template if:true={isAdmin}>
+                                        <td data-label="Actions">
+                                            <div class="slds-button-group">
+                                                <template if:true={job.canReschedule}>
+                                                    <lightning-button-icon
+                                                        icon-name="utility:clock"
+                                                        alternative-text="Reschedule"
+                                                        title="Reschedule"
+                                                        size="small"
+                                                        variant="border"
+                                                        data-job-id={job.id}
+                                                        data-job-name={job.jobName}
+                                                        data-cron-expression={job.cronExpression}
+                                                        onclick={handleRescheduleClick}
+                                                        class="slds-m-right_x-small">
+                                                    </lightning-button-icon>
+                                                </template>
+                                                <template if:true={job.canAbort}>
+                                                    <lightning-button-icon
+                                                        icon-name="utility:ban"
+                                                        alternative-text="Abort"
+                                                        title="Abort Job"
+                                                        size="small"
+                                                        variant="border-filled"
+                                                        icon-class="slds-icon-text-error"
+                                                        data-job-id={job.id}
+                                                        data-job-name={job.jobName}
+                                                        onclick={handleAbortClick}>
+                                                    </lightning-button-icon>
+                                                </template>
+                                            </div>
+                                        </td>
+                                    </template>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="slds-grid slds-grid_align-spread slds-m-top_medium slds-p-horizontal_small">
+                    <div class="slds-col slds-align-middle">
+                        <p class="slds-text-body_small slds-text-color_weak">{paginationLabel}</p>
+                    </div>
+                    <div class="slds-col">
+                        <lightning-button-group>
+                            <lightning-button
+                                label="Previous"
+                                icon-name="utility:chevronleft"
+                                disabled={isPrevDisabled}
+                                onclick={handlePreviousPage}>
+                            </lightning-button>
+                            <lightning-button
+                                label="Next"
+                                icon-name="utility:chevronright"
+                                icon-position="right"
+                                disabled={isNextDisabled}
+                                onclick={handleNextPage}>
+                            </lightning-button>
+                        </lightning-button-group>
+                    </div>
+                </div>
+            </template>
+
+        </div>
+    </lightning-card>
+
+    <!-- Abort confirmation modal -->
+    <template if:true={showAbortModal}>
+        <section role="dialog" tabindex="-1"
+            aria-labelledby="abort-modal-heading"
+            aria-modal="true"
+            class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header slds-theme_error">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse"
+                        title="Close" onclick={handleAbortCancel}>
+                        <lightning-icon icon-name="utility:close" alternative-text="Close"
+                            variant="inverse" size="small"></lightning-icon>
+                    </button>
+                    <h2 id="abort-modal-heading" class="slds-modal__title slds-has-flexi-truncate">
+                        Abort Scheduled Job
+                    </h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <p>Are you sure you want to abort <strong>{abortJobName}</strong>?</p>
+                    <p class="slds-text-color_weak slds-m-top_small">
+                        This action cannot be undone. The job will stop executing and will need to be
+                        manually rescheduled.
+                    </p>
+                </div>
+                <footer class="slds-modal__footer">
+                    <lightning-button label="Cancel" onclick={handleAbortCancel}
+                        class="slds-m-right_small"></lightning-button>
+                    <lightning-button label="Abort Job" variant="destructive"
+                        disabled={isProcessing} onclick={handleAbortConfirm}>
+                    </lightning-button>
+                </footer>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <!-- Reschedule modal -->
+    <template if:true={showRescheduleModal}>
+        <c-scheduled-job-reschedule-modal
+            job-id={rescheduleJobId}
+            job-name={rescheduleJobName}
+            current-cron={rescheduleCron}
+            onreschedule={handleRescheduleConfirm}
+            oncancel={handleRescheduleCancel}>
+        </c-scheduled-job-reschedule-modal>
+    </template>
+
+</template>

@@ -1,0 +1,66 @@
+/* Table container with horizontal scroll on small viewports */
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Cron expression cell — monospace with truncation */
+.cron-cell code {
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+    font-size: 0.8125rem;
+    background-color: var(--slds-c-badge-color-background, #f3f3f3);
+    padding: 0.1rem 0.3rem;
+    border-radius: 2px;
+}
+
+/* State badge variants */
+.badge-success {
+    --slds-c-badge-color-background: #2e844a;
+    --slds-c-badge-text-color: #ffffff;
+    background-color: #2e844a;
+    color: #ffffff;
+}
+
+.badge-error {
+    --slds-c-badge-color-background: #ba0517;
+    --slds-c-badge-text-color: #ffffff;
+    background-color: #ba0517;
+    color: #ffffff;
+}
+
+.badge-warning {
+    --slds-c-badge-color-background: #fe9339;
+    --slds-c-badge-text-color: #ffffff;
+    background-color: #fe9339;
+    color: #ffffff;
+}
+
+/* Row highlights */
+.row-error td {
+    background-color: #fef1ee !important;
+}
+
+.row-executing td {
+    background-color: #effaf3 !important;
+}
+
+.row-deleted td {
+    opacity: 0.5;
+    text-decoration: line-through;
+}
+
+/* Actions column — prevent wrapping */
+td[data-label="Actions"] .slds-button-group {
+    white-space: nowrap;
+}
+
+/* Align bottom helper for filter toolbar */
+.slds-align-bottom {
+    display: flex;
+    align-items: flex-end;
+}
+
+/* Table header row styling */
+thead tr th {
+    background-color: #f3f3f3;
+}
