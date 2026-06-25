@@ -1,0 +1,107 @@
+<svg viewBox="0 0 820 680" xmlns="http://www.w3.org/2000/svg" role="img" font-family="'Salesforce Sans', Arial, sans-serif" font-size="13">
+  <title>Scheduled Job Monitor — Architecture Diagram</title>
+  <desc>Three-tier architecture: Lightning Page with two LWC components, Apex Controller layer, and Salesforce Platform layer</desc>
+  <rect width="820" height="680" fill="#f8f9fb" rx="8"/>
+  <text x="410" y="34" text-anchor="middle" font-size="17" font-weight="700" fill="#032d60">Scheduled Job Monitor — Architecture</text>
+  <!-- TIER 1 -->
+  <rect x="24" y="54" width="772" height="280" rx="10" fill="#e8f4fd" stroke="#0070d2" stroke-width="1.5"/>
+  <text x="40" y="75" font-size="11" font-weight="700" fill="#0070d2" letter-spacing="1">LIGHTNING PAGE</text>
+  <rect x="44" y="85" width="732" height="234" rx="8" fill="#ffffff" stroke="#0070d2" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="410" y="103" text-anchor="middle" font-size="12" font-weight="700" fill="#032d60">scheduledJobMonitor  (Parent LWC)</text>
+  <rect x="64" y="112" width="180" height="68" rx="6" fill="#e8f4fd" stroke="#0070d2" stroke-width="1"/>
+  <text x="154" y="132" text-anchor="middle" font-size="11" font-weight="600" fill="#032d60">Filter Toolbar</text>
+  <text x="154" y="148" text-anchor="middle" font-size="10" fill="#444">Search · State Picker</text>
+  <text x="154" y="163" text-anchor="middle" font-size="10" fill="#444">Page Size · Refresh</text>
+  <rect x="264" y="112" width="212" height="68" rx="6" fill="#e8f4fd" stroke="#0070d2" stroke-width="1"/>
+  <text x="370" y="132" text-anchor="middle" font-size="11" font-weight="600" fill="#032d60">Data Table</text>
+  <text x="370" y="148" text-anchor="middle" font-size="10" fill="#444">Name · State Badge · Cron</text>
+  <text x="370" y="163" text-anchor="middle" font-size="10" fill="#444">Fire Times · Abort / Reschedule</text>
+  <rect x="496" y="112" width="180" height="68" rx="6" fill="#e8f4fd" stroke="#0070d2" stroke-width="1"/>
+  <text x="586" y="132" text-anchor="middle" font-size="11" font-weight="600" fill="#032d60">Pagination</text>
+  <text x="586" y="148" text-anchor="middle" font-size="10" fill="#444">Prev / Next Buttons</text>
+  <text x="586" y="163" text-anchor="middle" font-size="10" fill="#444">Record Range Label</text>
+  <rect x="64" y="198" width="212" height="106" rx="6" fill="#fff3f3" stroke="#c23934" stroke-width="1"/>
+  <text x="170" y="219" text-anchor="middle" font-size="11" font-weight="600" fill="#c23934">Abort Confirmation Modal</text>
+  <text x="170" y="235" text-anchor="middle" font-size="10" fill="#444">(inline template)</text>
+  <text x="170" y="251" text-anchor="middle" font-size="10" fill="#444">Destructive confirmation</text>
+  <text x="170" y="267" text-anchor="middle" font-size="10" fill="#444">System.abortJob()</text>
+  <text x="170" y="283" text-anchor="middle" font-size="10" fill="#444">Toast on success / error</text>
+  <rect x="294" y="198" width="462" height="106" rx="6" fill="#f3f9ed" stroke="#2e844a" stroke-width="1"/>
+  <text x="525" y="219" text-anchor="middle" font-size="11" font-weight="600" fill="#2e844a">scheduledJobRescheduleModal  (Child LWC)</text>
+  <text x="525" y="236" text-anchor="middle" font-size="10" fill="#444">Cron input · Clickable examples · Format reference table</text>
+  <text x="525" y="252" text-anchor="middle" font-size="10" fill="#444">Client-side validation → fires  reschedule  event</text>
+  <text x="525" y="268" text-anchor="middle" font-size="10" fill="#444">Parent calls  rescheduleJob()  on confirm</text>
+  <text x="525" y="284" text-anchor="middle" font-size="10" fill="#444">Toast on success / error · refreshApex()</text>
+  <!-- TIER 2 -->
+  <rect x="24" y="360" width="772" height="150" rx="10" fill="#fdf6e3" stroke="#ff9e2c" stroke-width="1.5"/>
+  <text x="40" y="381" font-size="11" font-weight="700" fill="#b36800" letter-spacing="1">APEX CONTROLLER  (with sharing)</text>
+  <rect x="44" y="390" width="160" height="100" rx="6" fill="#ffffff" stroke="#ff9e2c" stroke-width="1"/>
+  <text x="124" y="410" text-anchor="middle" font-size="10" font-weight="700" fill="#032d60">getScheduledJobs()</text>
+  <text x="124" y="426" text-anchor="middle" font-size="9" fill="#444">@AuraEnabled(cacheable)</text>
+  <text x="124" y="441" text-anchor="middle" font-size="9" fill="#444">Paged · Filtered · Sorted</text>
+  <text x="124" y="456" text-anchor="middle" font-size="9" fill="#444">Returns PagedResult</text>
+  <text x="124" y="471" text-anchor="middle" font-size="9" fill="#444">JobWrapper DTOs</text>
+  <rect x="216" y="390" width="145" height="100" rx="6" fill="#ffffff" stroke="#ff9e2c" stroke-width="1"/>
+  <text x="288" y="410" text-anchor="middle" font-size="10" font-weight="700" fill="#032d60">getStateOptions()</text>
+  <text x="288" y="426" text-anchor="middle" font-size="9" fill="#444">@AuraEnabled(cacheable)</text>
+  <text x="288" y="441" text-anchor="middle" font-size="9" fill="#444">Dropdown options</text>
+  <text x="288" y="456" text-anchor="middle" font-size="9" fill="#444">for state filter</text>
+  <rect x="373" y="390" width="145" height="100" rx="6" fill="#ffffff" stroke="#ff9e2c" stroke-width="1"/>
+  <text x="445" y="410" text-anchor="middle" font-size="10" font-weight="700" fill="#032d60">checkIsAdmin()</text>
+  <text x="445" y="426" text-anchor="middle" font-size="9" fill="#444">@AuraEnabled(cacheable)</text>
+  <text x="445" y="441" text-anchor="middle" font-size="9" fill="#444">Profile.PermissionsModifyAllData</text>
+  <text x="445" y="456" text-anchor="middle" font-size="9" fill="#444">OR Custom Permission</text>
+  <rect x="530" y="390" width="120" height="100" rx="6" fill="#fff3f3" stroke="#c23934" stroke-width="1"/>
+  <text x="590" y="410" text-anchor="middle" font-size="10" font-weight="700" fill="#c23934">abortJob()</text>
+  <text x="590" y="426" text-anchor="middle" font-size="9" fill="#444">@AuraEnabled</text>
+  <text x="590" y="441" text-anchor="middle" font-size="9" fill="#444">checkAdminAccess()</text>
+  <text x="590" y="456" text-anchor="middle" font-size="9" fill="#444">System.abortJob()</text>
+  <rect x="662" y="390" width="120" height="100" rx="6" fill="#f3f9ed" stroke="#2e844a" stroke-width="1"/>
+  <text x="722" y="410" text-anchor="middle" font-size="10" font-weight="700" fill="#2e844a">rescheduleJob()</text>
+  <text x="722" y="426" text-anchor="middle" font-size="9" fill="#444">@AuraEnabled</text>
+  <text x="722" y="441" text-anchor="middle" font-size="9" fill="#444">Type.forName()</text>
+  <text x="722" y="456" text-anchor="middle" font-size="9" fill="#444">abortJob → schedule</text>
+  <text x="722" y="471" text-anchor="middle" font-size="9" fill="#444">Savepoint rollback</text>
+  <!-- TIER 3 -->
+  <rect x="24" y="536" width="772" height="122" rx="10" fill="#f0f0f0" stroke="#747474" stroke-width="1.5"/>
+  <text x="40" y="557" font-size="11" font-weight="700" fill="#444" letter-spacing="1">SALESFORCE PLATFORM</text>
+  <rect x="44"  y="566" width="130" height="72" rx="6" fill="#ffffff" stroke="#747474" stroke-width="1"/>
+  <text x="109" y="586" text-anchor="middle" font-size="11" font-weight="600" fill="#032d60">CronTrigger</text>
+  <text x="109" y="602" text-anchor="middle" font-size="9" fill="#444">State · Cron · Times</text>
+  <text x="109" y="617" text-anchor="middle" font-size="9" fill="#444">NextFireTime</text>
+  <rect x="186" y="566" width="140" height="72" rx="6" fill="#ffffff" stroke="#747474" stroke-width="1"/>
+  <text x="256" y="586" text-anchor="middle" font-size="11" font-weight="600" fill="#032d60">CronJobDetail</text>
+  <text x="256" y="602" text-anchor="middle" font-size="9" fill="#444">Name · JobType</text>
+  <text x="256" y="617" text-anchor="middle" font-size="9" fill="#444">(linked via CronTrigger)</text>
+  <rect x="338" y="566" width="120" height="72" rx="6" fill="#ffffff" stroke="#747474" stroke-width="1"/>
+  <text x="398" y="586" text-anchor="middle" font-size="11" font-weight="600" fill="#032d60">User</text>
+  <text x="398" y="602" text-anchor="middle" font-size="9" fill="#444">Owner.Name</text>
+  <text x="398" y="617" text-anchor="middle" font-size="9" fill="#444">Profile.PermModifyAll</text>
+  <rect x="470" y="566" width="150" height="72" rx="6" fill="#ffffff" stroke="#747474" stroke-width="1"/>
+  <text x="545" y="586" text-anchor="middle" font-size="11" font-weight="600" fill="#032d60">Apex Scheduler</text>
+  <text x="545" y="602" text-anchor="middle" font-size="9" fill="#444">System.abortJob()</text>
+  <text x="545" y="617" text-anchor="middle" font-size="9" fill="#444">System.schedule()</text>
+  <rect x="632" y="566" width="152" height="72" rx="6" fill="#ffffff" stroke="#747474" stroke-width="1"/>
+  <text x="708" y="586" text-anchor="middle" font-size="11" font-weight="600" fill="#032d60">Permission Model</text>
+  <text x="708" y="602" text-anchor="middle" font-size="9" fill="#444">Custom Permission</text>
+  <text x="708" y="617" text-anchor="middle" font-size="9" fill="#444">FeatureManagement</text>
+  <!-- Arrows LWC → Apex -->
+  <line x1="200" y1="335" x2="124" y2="390" stroke="#0070d2" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+  <text x="130" y="365" font-size="9" fill="#0070d2">@wire</text>
+  <line x1="410" y1="335" x2="590" y2="390" stroke="#c23934" stroke-width="1.5" marker-end="url(#arr-red)"/>
+  <text x="480" y="358" font-size="9" fill="#c23934">abortJob()</text>
+  <line x1="530" y1="335" x2="722" y2="390" stroke="#2e844a" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <text x="610" y="358" font-size="9" fill="#2e844a">rescheduleJob()</text>
+  <!-- Arrows Apex → Platform -->
+  <line x1="124" y1="490" x2="109" y2="566" stroke="#747474" stroke-width="1.2" marker-end="url(#arr-grey)"/>
+  <line x1="288" y1="490" x2="256" y2="566" stroke="#747474" stroke-width="1.2" marker-end="url(#arr-grey)"/>
+  <line x1="445" y1="490" x2="398" y2="566" stroke="#747474" stroke-width="1.2" marker-end="url(#arr-grey)"/>
+  <line x1="590" y1="490" x2="545" y2="566" stroke="#747474" stroke-width="1.2" marker-end="url(#arr-grey)"/>
+  <line x1="722" y1="490" x2="708" y2="566" stroke="#747474" stroke-width="1.2" marker-end="url(#arr-grey)"/>
+  <defs>
+    <marker id="arr-blue"  markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0070d2"/></marker>
+    <marker id="arr-red"   markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#c23934"/></marker>
+    <marker id="arr-green" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#2e844a"/></marker>
+    <marker id="arr-grey"  markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#747474"/></marker>
+  </defs>
+</svg>
