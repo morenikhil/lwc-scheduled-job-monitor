@@ -42,42 +42,7 @@ A reusable Lightning Web Component for Salesforce administrators to **view, abor
 
 ## Architecture
 
-See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full diagram.
-
-```
-┌──────────────────────────────────────────────────────────────────┐
-│                        Lightning Page                            │
-│  ┌────────────────────────────────────────────────────────────┐  │
-│  │              scheduledJobMonitor  (LWC)                    │  │
-│  │  ┌──────────┐  ┌──────────────┐  ┌──────────────────────┐ │  │
-│  │  │ Filter   │  │  Data Table  │  │  Pagination Controls │ │  │
-│  │  │ Toolbar  │  │              │  │                      │ │  │
-│  │  └──────────┘  └──────────────┘  └──────────────────────┘ │  │
-│  │                        │ fires events                       │  │
-│  │              ┌─────────┴──────────┐                        │  │
-│  │              │  Abort Modal       │                        │  │
-│  │              │  (inline template) │                        │  │
-│  │              └────────────────────┘                        │  │
-│  │              ┌────────────────────────────────────────────┐│  │
-│  │              │  scheduledJobRescheduleModal  (child LWC)  ││  │
-│  │              └────────────────────────────────────────────┘│  │
-│  └─────────────────────────┬──────────────────────────────────┘  │
-│                            │ @wire / imperative Apex             │
-│  ┌─────────────────────────▼──────────────────────────────────┐  │
-│  │           ScheduledJobMonitorController  (Apex)            │  │
-│  │  getScheduledJobs()  getStateOptions()  checkIsAdmin()     │  │
-│  │  abortJob()          rescheduleJob()                       │  │
-│  └─────────────────────────┬──────────────────────────────────┘  │
-│                            │ SOQL / System.abortJob /            │
-│                            │ System.schedule                     │
-│  ┌─────────────────────────▼──────────────────────────────────┐  │
-│  │              Salesforce Platform                           │  │
-│  │   CronTrigger  ·  CronJobDetail  ·  User  ·  Apex Scheduler│  │
-│  └────────────────────────────────────────────────────────────┘  │
-└──────────────────────────────────────────────────────────────────┘
-```
-
----
+<img width="4100" height="3400" alt="scheduled-job-monitor-architecture" src="https://github.com/user-attachments/assets/ac41e37d-403d-4fff-967f-d87d5ef01f27" />
 
 ## Component Structure
 
@@ -358,8 +323,3 @@ npm run test:unit -- --coverage
 4. Add or update Jest tests for any new LWC logic.
 5. Submit a pull request with a clear description of changes.
 
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
